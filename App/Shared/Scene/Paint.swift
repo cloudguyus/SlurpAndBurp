@@ -1,4 +1,5 @@
 import RealityKit
+import SlurpAndBurpCore
 import simd
 #if os(iOS)
 import UIKit
@@ -27,7 +28,7 @@ enum Paint {
     static func contactShadow() -> UnlitMaterial {
         let alpha = CGFloat(ContactShadow.opacity)
         var material = UnlitMaterial(color: PlatformColor(red: 0, green: 0, blue: 0, alpha: alpha))
-        material.blending = .transparent
+        material.blending = UnlitMaterial.Blending.transparent
         return material
     }
 }
