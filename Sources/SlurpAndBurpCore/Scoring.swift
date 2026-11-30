@@ -11,13 +11,30 @@ public enum ScoreRules {
         }
     }
 
-    public static func caption(stars: Int) -> String {
+    /// A clean plate is every prop, counted. Percent and stars can hit the top without that.
+    public static func isFullClear(eaten: Int, total: Int) -> Bool {
+        total > 0 && eaten == total
+    }
+
+    /// Results-card line under the stars. "Clean plate!" is only a full clear.
+    public static func caption(stars: Int, eaten: Int, total: Int) -> String {
+        if isFullClear(eaten: eaten, total: total) {
+            return "Clean plate!"
+        }
         switch stars {
-        case 3: return "Clean plate!"
+        case 3: return "So close!"
         case 2: return "A solid meal"
         case 1: return "Still hungry"
         default: return "Mostly crumbs"
         }
+    }
+
+    /// Burp subtitle. The whole-map line is only spoken when every prop was eaten.
+    public static func burpDetail(tier: BurpTier, eaten: Int, total: Int) -> String {
+        if tier == .legendary, isFullClear(eaten: eaten, total: total) {
+            return "The whole map was delicious."
+        }
+        return tier.detail
     }
 
     public static func burpTier(percent: Double) -> BurpTier {

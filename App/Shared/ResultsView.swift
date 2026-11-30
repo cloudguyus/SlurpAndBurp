@@ -31,7 +31,7 @@ struct ResultsView: View {
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Palette.ink)
                     .minimumScaleFactor(0.6)
-                Text(presentation.burp.detail)
+                Text(ScoreRules.burpDetail(tier: presentation.burp, eaten: presentation.eaten, total: presentation.total))
                     .font(.system(.body, design: .rounded))
                     .foregroundStyle(Palette.ink.opacity(0.75))
                 Text("\(Int(presentation.percent.rounded()))%")
@@ -97,7 +97,7 @@ extension ResultsPresentation {
             isNewBest: true,
             eaten: 34,
             total: 38,
-            caption: ScoreRules.caption(stars: 3)
+            caption: ScoreRules.caption(stars: 3, eaten: 34, total: 38)
         )
     }
 
@@ -113,7 +113,7 @@ extension ResultsPresentation {
             isNewBest: isNewBest,
             eaten: result.eatenCount,
             total: result.totalCount,
-            caption: ScoreRules.caption(stars: result.stars)
+            caption: ScoreRules.caption(stars: result.stars, eaten: result.eatenCount, total: result.totalCount)
         )
     }
 }

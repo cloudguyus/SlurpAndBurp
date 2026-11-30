@@ -190,7 +190,7 @@ struct GameScreen: View {
                 .minimumScaleFactor(0.5)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
-            Text(snapshot.burp.detail)
+            Text(ScoreRules.burpDetail(tier: snapshot.burp, eaten: snapshot.eatenCount, total: snapshot.totalCount))
                 .font(.system(.title3, design: .rounded).weight(.bold))
                 .foregroundStyle(.white.opacity(0.9))
             Spacer()

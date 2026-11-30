@@ -52,6 +52,35 @@ final class GrowthAndScoreTests: XCTestCase {
         XCTAssertLessThan(BurpTier.hic, BurpTier.legendary)
     }
 
+    func testFiftyNineOfSixtyDoesNotClaimACleanPlate() {
+        let eaten = 59
+        let total = 60
+        let caption = ScoreRules.caption(stars: 3, eaten: eaten, total: total)
+        let detail = ScoreRules.burpDetail(tier: .legendary, eaten: eaten, total: total)
+        XCTAssertEqual(caption, "So close!")
+        XCTAssertEqual(detail, "That was a big one.")
+        XCTAssertEqual(ScoreRules.burpTier(percent: 93), .legendary)
+        for line in resultLines(stars: 3, tier: .legendary, eaten: eaten, total: total) {
+            assertNoWholeMapClaim(line)
+        }
+        for stars in 0...3 {
+            for tier in BurpTier.allCases {
+                for line in resultLines(stars: stars, tier: tier, eaten: eaten, total: total) {
+                    assertNoWholeMapClaim(line)
+                }
+            }
+        }
+    }
+
+    func testSixtyOfSixtyShowsACleanPlate() {
+        let caption = ScoreRules.caption(stars: 3, eaten: 60, total: 60)
+        let detail = ScoreRules.burpDetail(tier: .legendary, eaten: 60, total: 60)
+        XCTAssertEqual(caption, "Clean plate!")
+        XCTAssertEqual(detail, "The whole map was delicious.")
+        XCTAssertTrue(ScoreRules.isFullClear(eaten: 60, total: 60))
+        XCTAssertFalse(ScoreRules.isFullClear(eaten: 59, total: 60))
+    }
+
     func testScorePaysTimeAndAClearBonus() {
         let nibbling = ScoreRules.totalScore(eatenPoints: 100, percent: 40, timeRemaining: 10)
         XCTAssertEqual(nibbling, 100 + 30)
@@ -66,6 +95,21 @@ final class GrowthAndScoreTests: XCTestCase {
             ScoreRules.points(forRadius: PropKind.basket.radius),
             ScoreRules.points(forRadius: PropKind.grape.radius)
         )
+    }
+
+    private func resultLines(stars: Int, tier: BurpTier, eaten: Int, total: Int) -> [String] {
+        [
+            ScoreRules.caption(stars: stars, eaten: eaten, total: total),
+            ScoreRules.burpDetail(tier: tier, eaten: eaten, total: total),
+            tier.title,
+        ]
+    }
+
+    private func assertNoWholeMapClaim(_ line: String, file: StaticString = #filePath, lineNumber: UInt = #line) {
+        let folded = line.lowercased()
+        for phrase in ["clean plate", "whole map", "whole", "everything", "every", "delicious", "all of"] {
+            XCTAssertFalse(folded.contains(phrase), "\(line) claims \(phrase)", file: file, line: lineNumber)
+        }
     }
 
     func testSteerClampsSoLengthCannotSpeedHack() {

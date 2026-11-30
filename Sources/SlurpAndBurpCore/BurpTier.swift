@@ -24,7 +24,7 @@ public enum BurpTier: Int, Codable, CaseIterable, Sendable {
         case .polite: return "Excuse you."
         case .hearty: return "That hit the spot."
         case .rumbling: return "The ground noticed."
-        case .legendary: return "The whole map was delicious."
+        case .legendary: return "That was a big one."
         }
     }
 
