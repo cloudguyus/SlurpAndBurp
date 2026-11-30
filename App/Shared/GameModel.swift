@@ -74,7 +74,7 @@ final class GameModel: ObservableObject {
             Juice.burp(session.burp)
         }
         if !events.isEmpty {
-            synth.playSlurp()
+            synth.playSlurp(radius: biggest)
             let biggest = events.map(\.radius).max() ?? 0
             Juice.swallow(radius: biggest)
             if biggest > 0.9 {

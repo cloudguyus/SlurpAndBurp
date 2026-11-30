@@ -22,13 +22,13 @@ struct LevelTheme {
     static func palette(_ id: LevelID) -> LevelTheme {
         switch id {
         case .picnic:
-            return LevelTheme(ground: 0x7BC96F, trim: 0xF2D2A9, post: 0xE7A15A, sky: Color(red: 0.62, green: 0.86, blue: 0.98), accent: Palette.leaf, symbol: "leaf.fill")
+            return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0xE7A15A, sky: Color(red: 0.62, green: 0.86, blue: 0.98), accent: Palette.leaf, symbol: "leaf.fill")
         case .kitchen:
-            return LevelTheme(ground: 0xE7D3B0, trim: 0xC47A4A, post: 0x8C6239, sky: Color(red: 0.98, green: 0.86, blue: 0.72), accent: Color(red: 0.86, green: 0.45, blue: 0.28), symbol: "fork.knife")
+            return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x8C6239, sky: Color(red: 0.98, green: 0.86, blue: 0.72), accent: Color(red: 0.86, green: 0.45, blue: 0.28), symbol: "fork.knife")
         case .backyard:
-            return LevelTheme(ground: 0x6FBF73, trim: 0xC4A574, post: 0x6B8F71, sky: Color(red: 0.55, green: 0.84, blue: 0.95), accent: Color(red: 0.20, green: 0.55, blue: 0.36), symbol: "tree.fill")
+            return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x6B8F71, sky: Color(red: 0.55, green: 0.84, blue: 0.95), accent: Color(red: 0.20, green: 0.55, blue: 0.36), symbol: "tree.fill")
         case .city:
-            return LevelTheme(ground: 0xB7C0CE, trim: 0x8B93A3, post: 0x5E6675, sky: Color(red: 0.62, green: 0.74, blue: 0.88), accent: Color(red: 0.29, green: 0.45, blue: 0.82), symbol: "building.2.fill")
+            return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x5E6675, sky: Color(red: 0.62, green: 0.74, blue: 0.88), accent: Color(red: 0.29, green: 0.45, blue: 0.82), symbol: "building.2.fill")
         }
     }
 }

@@ -50,14 +50,14 @@ public enum BurpTier: Int, Codable, CaseIterable, Sendable {
         }
     }
 
-    /// Starting pitch of the synthesized burp, in hertz. Bigger burps are lower.
+    /// Glottal pulse rate, in hertz. Bigger burps sit lower.
     public var fundamentalHz: Double {
         switch self {
-        case .hic: return 740
-        case .polite: return 230
-        case .hearty: return 128
-        case .rumbling: return 72
-        case .legendary: return 46
+        case .hic: return 148
+        case .polite: return 112
+        case .hearty: return 86
+        case .rumbling: return 68
+        case .legendary: return 52
         }
     }
 

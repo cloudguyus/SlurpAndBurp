@@ -11,6 +11,7 @@ final class GameSceneController {
     private let camera = PerspectiveCamera()
     private let hole = HoleAvatar()
     private var props: [Int: Entity] = [:]
+    private var shadows: [Int: ModelEntity] = [:]
     private var installed = false
 
     init(level: LevelDefinition) {
@@ -29,6 +30,12 @@ final class GameSceneController {
                 entity.orientation = simd_quatf(angle: spawn.yaw, axis: [0, 1, 0])
                 props[spawn.id] = entity
                 world.addChild(entity)
+                let shadow = ModelEntity(
+                    mesh: .generateCylinder(height: 0.012, radius: 1),
+                    materials: [Paint.unlit(0x1A120C)]
+                )
+                shadows[spawn.id] = shadow
+                world.addChild(shadow)
             }
             world.addChild(hole.root)
             camera.look(at: .zero, from: [0, 8, 5.5], relativeTo: nil)
@@ -58,6 +65,14 @@ final class GameSceneController {
         for prop in session.props {
             guard let entity = props[prop.id] else { continue }
             entity.isEnabled = !prop.consumed
+            if let shadow = shadows[prop.id] {
+                shadow.isEnabled = !prop.consumed
+                if !prop.consumed {
+                    let footprint = prop.radius * max(0.08, 1 - prop.slurp * 0.9) * 1.28
+                    shadow.scale = [footprint, 1, footprint * 0.78]
+                    shadow.position = [prop.position.x, 0.05, prop.position.y]
+                }
+            }
             guard !prop.consumed else { continue }
             let sink = prop.slurp
             let scale = prop.radius * max(0.05, 1 - sink * 0.92)

@@ -243,7 +243,7 @@ public final class GameSession {
         if props.contains(where: { $0.slurp > 0 && !$0.consumed }) {
             return .slurping
         }
-        let mouth = holeRadius * 0.78
+        let mouth = holeRadius * GrowthCurve.mouthFraction
         let straining = props.contains { prop in
             !prop.consumed
                 && prop.position.distance(to: holePosition) <= mouth

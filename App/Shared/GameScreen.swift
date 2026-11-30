@@ -3,11 +3,17 @@ import SlurpAndBurpCore
 import SwiftUI
 #if os(iOS)
 import UIKit
+#elseif os(macOS)
+import AppKit
 #endif
 
 struct GameScreen: View {
     @StateObject private var model: GameModel
     @Environment(\.scenePhase) private var scenePhase
+    #if os(macOS)
+    /// Bumps when the window resizes or enters and leaves full screen, so the title-bar inset is re-read.
+    @State private var windowChrome = 0
+    #endif
     var onReplay: () -> Void
     var onNext: ((LevelID) -> Void)?
     var onExit: () -> Void
@@ -87,6 +93,17 @@ struct GameScreen: View {
         .onChange(of: scenePhase) { _, phase in
             model.setSystemPaused(phase != .active)
         }
+        #if os(macOS)
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResizeNotification)) { _ in
+            windowChrome &+= 1
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { _ in
+            windowChrome &+= 1
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { _ in
+            windowChrome &+= 1
+        }
+        #endif
     }
 
     private var shakeOffset: CGSize {
@@ -102,7 +119,12 @@ struct GameScreen: View {
         return elapsed < 12
     }
 
-    /// Distance from the physical screen edges to the island, home indicator, and landscape sides.
+    /// Extra space past the system safe area so the timer is not flush against an island or title bar.
+    ///
+    /// The 3D scene ignores the safe area and draws under the Mac title bar. The HUD does not.
+    /// In a window of any size the top inset is the title-bar height, so the timer stays below it
+    /// when the window is small or resized. In full screen that inset drops to zero and only the
+    /// 8pt margin remains. On iPhone the inset is the island, home indicator, and landscape sides.
     private var playfieldPadding: EdgeInsets {
         #if os(iOS)
         let raw = Self.iphoneSafeArea()
@@ -112,10 +134,27 @@ struct GameScreen: View {
             bottom: raw.bottom + 12,
             trailing: raw.right + 8
         )
+        #elseif os(macOS)
+        _ = windowChrome
+        return EdgeInsets(top: Self.macTitleBarHeight() + 8, leading: 16, bottom: 16, trailing: 16)
         #else
         return EdgeInsets(top: 12, leading: 16, bottom: 16, trailing: 16)
         #endif
     }
+
+    #if os(macOS)
+    /// Points the title bar covers at the top of a windowed frame. Zero in full screen, where the bar hides.
+    private static func macTitleBarHeight() -> CGFloat {
+        let window = NSApp.keyWindow ?? NSApp.windows.first { $0.isVisible }
+        guard let window else { return 28 }
+        if window.styleMask.contains(.fullScreen) { return 0 }
+        let covered = window.frame.height - window.contentLayoutRect.maxY
+        // A standard title bar is a few dozen points. Anything larger means the
+        // layout rect is not ready yet, so use the usual bar instead of shoving the HUD down.
+        if covered <= 0 || covered > 80 { return 28 }
+        return covered
+    }
+    #endif
 
     #if os(iOS)
     private static func iphoneSafeArea() -> UIEdgeInsets {

@@ -12,8 +12,9 @@ public enum GrowthCurve {
     public static let maxRadius: Float = 16
     /// Object radius must be this fraction of the hole (or smaller) to be edible.
     public static let edibleFraction: Float = 0.84
-    /// The object's center has to sit this far inside the hole before it tips.
-    public static let mouthFraction: Float = 0.62
+    /// The object's center tips in once it is inside the visible void.
+    /// The black mouth is drawn at 1.0 of the hole radius, so this matches that disc.
+    public static let mouthFraction: Float = 1.0
 
     public static func radius(forMass mass: Float) -> Float {
         let safe = max(mass, 0.001)
