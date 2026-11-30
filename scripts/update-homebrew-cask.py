@@ -9,12 +9,13 @@ import sys
 
 def update_cask(text: str, version: str, sha: str) -> str:
     # Same two substitutions as MacOSCertRev scripts/update-homebrew-cask.py.
-    updated = re.sub(r'version "[^"]+"', f'version "{version}"', text, count=1)
-    updated = re.sub(r'sha256 "[^"]+"', f'sha256 "{sha}"', updated, count=1)
-    if updated == text:
-        raise SystemExit(
-            "cask version and sha256 were already current, or the file shape changed"
-        )
+    # An already-current cask is returned unchanged so a re-run can skip the commit.
+    version_pattern = r'version "[^"]+"'
+    sha_pattern = r'sha256 "[^"]+"'
+    if re.search(version_pattern, text) is None or re.search(sha_pattern, text) is None:
+        raise SystemExit('cask is missing a version "..." or sha256 "..." field')
+    updated = re.sub(version_pattern, f'version "{version}"', text, count=1)
+    updated = re.sub(sha_pattern, f'sha256 "{sha}"', updated, count=1)
     return updated
 
 

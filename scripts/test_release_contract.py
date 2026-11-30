@@ -51,10 +51,14 @@ class UpdateCaskTests(unittest.TestCase):
         self.assertIn(f'sha256 "{sha}"', updated)
         self.assertIn(ASSET_URL, updated)
 
-    def test_rejects_a_cask_that_is_already_current(self) -> None:
+    def test_already_current_cask_is_unchanged(self) -> None:
         current = update_cask(self.original, "1.2.3", "b" * 64)
+        again = update_cask(current, "1.2.3", "b" * 64)
+        self.assertEqual(again, current)
+
+    def test_rejects_a_cask_without_the_quoted_fields(self) -> None:
         with self.assertRaises(SystemExit):
-            update_cask(current, "1.2.3", "b" * 64)
+            update_cask('cask "slurp-and-burp" do\nend\n', "1.2.3", "c" * 64)
 
 
 class ReleaseContractTests(unittest.TestCase):
@@ -71,15 +75,16 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn("HOMEBREW_TAP_TOKEN", workflow)
         self.assertIn("tap/Casks/slurp-and-burp.rb", workflow)
         self.assertIn('commit -m "slurp-and-burp ${VERSION}"', workflow)
+        self.assertIn('gh release view "$tag"', workflow)
+        self.assertIn('gh release upload "$tag" "$zip" "$sha_file" --clobber', workflow)
+        self.assertIn("gh release create", workflow)
+        self.assertIn("git -C tap diff --quiet -- Casks/slurp-and-burp.rb", workflow)
         self.assertIn(ASSET_URL, workflow)
         self.assertIn(
             "SlurpAndBurp-${{ steps.package.outputs.version }}-macOS.zip",
             workflow,
         )
-        self.assertIn(
-            "SlurpAndBurp-${{ steps.package.outputs.version }}-macOS.zip.sha256",
-            workflow,
-        )
+        self.assertIn('sha_file="${zip}.sha256"', workflow)
         self.assertIn("codesign --force --sign -", package)
         self.assertIn('zipname="SlurpAndBurp-${version}-macOS.zip"', package)
         self.assertIn('sha_file="${zipname}.sha256"', package)

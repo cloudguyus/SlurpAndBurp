@@ -35,11 +35,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            "SlurpAndBurp-${{ steps.package.outputs.version }}-macOS.zip" \
-            "SlurpAndBurp-${{ steps.package.outputs.version }}-macOS.zip.sha256" \
-            --title "Slurp & Burp ${{ steps.package.outputs.version }}" \
-            --notes "Slurp & Burp ${{ steps.package.outputs.version }} for macOS 15 or later. The app is ad-hoc signed and not notarized. Unzip, move SlurpAndBurp.app to Applications, and right-click Open the first time."
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          zip="SlurpAndBurp-${{ steps.package.outputs.version }}-macOS.zip"
+          sha_file="${zip}.sha256"
+          # A release created in the GitHub UI for this tag already exists.
+          # Replace the assets and leave that release's title and notes as they are.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$zip" "$sha_file" --clobber
+          else
+            gh release create "$tag" \
+              "$zip" \
+              "$sha_file" \
+              --title "Slurp & Burp ${{ steps.package.outputs.version }}" \
+              --notes "Slurp & Burp ${{ steps.package.outputs.version }} for macOS 15 or later. The app is ad-hoc signed and not notarized. Unzip, move SlurpAndBurp.app to Applications, and right-click Open the first time."
+          fi
 
       - name: Update Homebrew tap
         env:
@@ -66,9 +76,13 @@ jobs:
             exit 1
           fi
           git -C tap diff -- Casks/slurp-and-burp.rb
-          git -C tap config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C tap config user.name "github-actions[bot]"
-          git -C tap add Casks/slurp-and-burp.rb
-          git -C tap commit -m "slurp-and-burp ${VERSION}"
-          git -C tap -c "$header" push origin HEAD:main
+          if git -C tap diff --quiet -- Casks/slurp-and-burp.rb; then
+            echo "Cask version and sha256 already match ${VERSION}. Skipping commit."
+          else
+            git -C tap config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C tap config user.name "github-actions[bot]"
+            git -C tap add Casks/slurp-and-burp.rb
+            git -C tap commit -m "slurp-and-burp ${VERSION}"
+            git -C tap -c "$header" push origin HEAD:main
+          fi
           unset basic header
