@@ -74,8 +74,8 @@ final class GameModel: ObservableObject {
             Juice.burp(session.burp)
         }
         if !events.isEmpty {
-            synth.playSlurp(radius: biggest)
             let biggest = events.map(\.radius).max() ?? 0
+            synth.playSlurp(radius: biggest)
             Juice.swallow(radius: biggest)
             if biggest > 0.9 {
                 smoothedShake = max(smoothedShake, min(0.12, biggest * 0.035))
