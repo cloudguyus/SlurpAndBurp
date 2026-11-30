@@ -31,8 +31,8 @@ final class GameSceneController {
                 props[spawn.id] = entity
                 world.addChild(entity)
                 let shadow = ModelEntity(
-                    mesh: .generateCylinder(height: 0.012, radius: 1),
-                    materials: [Paint.unlit(0x1A120C)]
+                    mesh: .generateCylinder(height: ContactShadow.thickness, radius: 1),
+                    materials: [Paint.contactShadow()]
                 )
                 shadows[spawn.id] = shadow
                 world.addChild(shadow)
@@ -68,16 +68,25 @@ final class GameSceneController {
             if let shadow = shadows[prop.id] {
                 shadow.isEnabled = !prop.consumed
                 if !prop.consumed {
-                    let footprint = prop.radius * max(0.08, 1 - prop.slurp * 0.9) * 1.28
-                    shadow.scale = [footprint, 1, footprint * 0.78]
-                    shadow.position = [prop.position.x, 0.05, prop.position.y]
+                    let footprint = prop.radius * max(0.08, 1 - prop.slurp * 0.9) * 1.15
+                    shadow.scale = [footprint, 1, footprint]
+                    shadow.position = [
+                        prop.position.x,
+                        ContactShadow.centerY(surfaceTop: level.id.surfaceTop),
+                        prop.position.y
+                    ]
                 }
             }
             guard !prop.consumed else { continue }
             let sink = prop.slurp
             let scale = prop.radius * max(0.05, 1 - sink * 0.92)
+            let lift = ContactShadow.restLift(
+                localBottom: prop.kind.localBottom,
+                radius: prop.radius,
+                surfaceTop: level.id.surfaceTop
+            )
             entity.scale = SIMD3(repeating: scale)
-            entity.position = [prop.position.x, -sink * 0.9, prop.position.y]
+            entity.position = [prop.position.x, lift * (1 - sink) - sink * 0.85, prop.position.y]
             let yaw = simd_quatf(angle: prop.yaw, axis: [0, 1, 0])
             if sink > 0.001 {
                 let axis = SIMD3<Float>(

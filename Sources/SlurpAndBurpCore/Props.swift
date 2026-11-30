@@ -124,6 +124,46 @@ public enum PropKind: String, Codable, CaseIterable, Sendable {
         case .building: return 3.2
         }
     }
+
+    /// Lowest point of the unscaled mesh. World height is this times `radius`, plus any rest lift.
+    public var localBottom: Float {
+        switch self {
+        case .grape: return 0.04
+        case .cookie: return 0.06
+        case .napkin: return 0.03
+        case .plate: return 0.04
+        case .cupcake: return 0.05
+        case .sandwich: return 0.09
+        case .thermos: return 0.075
+        case .cooler: return 0.05
+        case .basket: return 0.05
+        case .spoon: return -0.26
+        case .spatula: return 0.05
+        case .mug: return 0.06
+        case .kettle: return 0
+        case .toaster: return 0.07
+        case .pot: return 0.085
+        case .chair: return 0.005
+        case .table: return 0.01
+        case .fridge: return 0.025
+        case .ball: return 0
+        case .frisbee: return 0.04
+        case .gnome: return 0.045
+        case .wateringCan: return 0.1
+        case .planter: return 0.06
+        case .grill: return 0.01
+        case .bike: return 0.37
+        case .doghouse: return 0.05
+        case .cone: return 0.03
+        case .hydrant: return 0.1
+        case .trashCan: return 0.025
+        case .bench: return 0.015
+        case .car: return 0.16
+        case .tree: return 0.025
+        case .kiosk: return 0.075
+        case .building: return 0.03
+        }
+    }
 }
 
 public struct PropSpawn: Equatable, Identifiable, Sendable {

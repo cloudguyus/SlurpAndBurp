@@ -14,18 +14,19 @@ enum Scenery {
         ground.position = [0, -1, 0]
         root.addChild(ground)
 
+        // The trim ring ends below the inner floor, so the two discs never share a plane.
         let lip = ModelEntity(
-            mesh: .generateCylinder(height: 0.04, radius: level.arenaRadius + 0.55),
+            mesh: .generateCylinder(height: StageLayout.lipHeight, radius: level.arenaRadius + 0.55),
             materials: [Paint.unlit(theme.trim)]
         )
-        lip.position = [0, 0.01, 0]
+        lip.position = [0, StageLayout.lipCenterY, 0]
         root.addChild(lip)
 
         let inner = ModelEntity(
-            mesh: .generateCylinder(height: 0.04, radius: level.arenaRadius),
+            mesh: .generateCylinder(height: StageLayout.floorHeight, radius: level.arenaRadius),
             materials: [Paint.unlit(theme.ground)]
         )
-        inner.position = [0, 0.02, 0]
+        inner.position = [0, StageLayout.floorCenterY, 0]
         root.addChild(inner)
 
         let pattern = level.id.floors.pattern.map(\.hex)
@@ -51,10 +52,10 @@ enum Scenery {
             for column in 0..<count {
                 let lightSquare = (row + column).isMultiple(of: 2)
                 let tile = ModelEntity(
-                    mesh: .generateBox(size: [cell * 0.96, 0.02, cell * 0.96], cornerRadius: 0),
+                    mesh: .generateBox(size: [cell * 0.96, StageLayout.patternHeight, cell * 0.96], cornerRadius: 0),
                     materials: [Paint.unlit(lightSquare ? light : dark)]
                 )
-                tile.position = [origin + Float(column) * cell, 0.035, origin + Float(row) * cell]
+                tile.position = [origin + Float(column) * cell, StageLayout.patternCenterY, origin + Float(row) * cell]
                 root.addChild(tile)
             }
         }
@@ -62,41 +63,41 @@ enum Scenery {
 
     private static func addRug(to root: Entity, rug rugColor: UInt32, inset insetColor: UInt32) {
         let rug = ModelEntity(
-            mesh: .generateBox(size: [6.5, 0.02, 4.2], cornerRadius: 0),
+            mesh: .generateBox(size: [6.5, StageLayout.patternHeight, 4.2], cornerRadius: 0),
             materials: [Paint.unlit(rugColor)]
         )
-        rug.position = [0, 0.03, 0]
+        rug.position = [0, StageLayout.patternCenterY, 0]
         root.addChild(rug)
         let inset = ModelEntity(
-            mesh: .generateBox(size: [5.6, 0.02, 3.3], cornerRadius: 0),
+            mesh: .generateBox(size: [5.6, StageLayout.patternHeight, 3.3], cornerRadius: 0),
             materials: [Paint.unlit(insetColor)]
         )
-        inset.position = [0, 0.04, 0]
+        inset.position = [0, StageLayout.upperPatternCenterY, 0]
         root.addChild(inset)
     }
 
     private static func addPatio(to root: Entity, color: UInt32) {
         let patio = ModelEntity(
-            mesh: .generateCylinder(height: 0.04, radius: 3.4),
+            mesh: .generateCylinder(height: StageLayout.patternHeight, radius: 3.4),
             materials: [Paint.unlit(color)]
         )
-        patio.position = [3.2, 0.035, 2.4]
+        patio.position = [3.2, StageLayout.patternCenterY, 2.4]
         root.addChild(patio)
     }
 
     private static func addRoads(to root: Entity, arena: Float, color: UInt32) {
         let length = arena * 1.7
         let east = ModelEntity(
-            mesh: .generateBox(size: [length, 0.02, 2.2], cornerRadius: 0),
+            mesh: .generateBox(size: [length, StageLayout.patternHeight, 2.2], cornerRadius: 0),
             materials: [Paint.unlit(color)]
         )
-        east.position = [0, 0.03, 0]
+        east.position = [0, StageLayout.patternCenterY, 0]
         root.addChild(east)
         let north = ModelEntity(
-            mesh: .generateBox(size: [2.2, 0.02, length], cornerRadius: 0),
+            mesh: .generateBox(size: [2.2, StageLayout.patternHeight, length], cornerRadius: 0),
             materials: [Paint.unlit(color)]
         )
-        north.position = [0, 0.04, 0]
+        north.position = [0, StageLayout.upperPatternCenterY, 0]
         root.addChild(north)
     }
 
@@ -108,7 +109,8 @@ enum Scenery {
                 mesh: .generateCylinder(height: 0.7, radius: 0.08),
                 materials: [Paint.unlit(hex)]
             )
-            post.position = [cos(angle) * radius, 0.4, sin(angle) * radius]
+            let buried = StageLayout.floorTop - 0.04
+            post.position = [cos(angle) * radius, buried + 0.35, sin(angle) * radius]
             root.addChild(post)
         }
     }

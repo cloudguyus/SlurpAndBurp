@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 import SlurpAndBurpCore
 
-/// Plays synthesized burps and slurps. Long clips are built off the main actor before they start.
+/// Original one-shot sounds, synthesized when they play. Nothing is sampled from another game.
 @MainActor
 final class SoundSynth {
     private let engine = AVAudioEngine()
@@ -10,19 +10,14 @@ final class SoundSynth {
     private let burpPlayer = AVAudioPlayerNode()
     private let format: AVAudioFormat
     private var started = false
-    private let cache = SynthCache()
 
     init() {
-        format = AVAudioFormat(standardFormatWithSampleRate: OrganicSynth.sampleRate, channels: 1)!
+        format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
         engine.attach(sfx)
         engine.attach(burpPlayer)
         engine.connect(sfx, to: engine.mainMixerNode, format: format)
         engine.connect(burpPlayer, to: engine.mainMixerNode, format: format)
         engine.mainMixerNode.outputVolume = 0.9
-        let cache = cache
-        Task.detached(priority: .utility) {
-            await cache.prepare()
-        }
     }
 
     func warmUp() {
@@ -39,35 +34,21 @@ final class SoundSynth {
         }
     }
 
-    func playSlurp(radius: Float) {
+    func playSlurp() {
         warmUp()
-        let cache = cache
-        let radius = radius
-        Task.detached(priority: .userInitiated) { [weak self] in
-            let samples = await cache.slurp(radius: radius)
-            await MainActor.run {
-                guard let self else { return }
-                self.schedule(samples, on: self.sfx, interrupt: true)
-            }
-        }
+        let samples = SoundSynth.slurp()
+        schedule(samples, on: sfx, interrupt: true)
     }
 
     func playBurp(_ tier: BurpTier) {
         warmUp()
-        let cache = cache
-        Task.detached(priority: .userInitiated) { [weak self] in
-            let samples = await cache.burp(tier)
-            await MainActor.run {
-                guard let self else { return }
-                self.schedule(samples, on: self.burpPlayer, interrupt: true)
-            }
-        }
+        schedule(SoundSynth.burp(tier), on: burpPlayer, interrupt: true)
     }
 
     private func schedule(_ samples: [Float], on player: AVAudioPlayerNode, interrupt: Bool) {
-        guard started, !samples.isEmpty,
-              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count))
-        else { return }
+        guard started, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)) else {
+            return
+        }
         buffer.frameLength = AVAudioFrameCount(samples.count)
         guard let channel = buffer.floatChannelData?[0] else { return }
         for index in samples.indices {
@@ -77,36 +58,69 @@ final class SoundSynth {
         player.scheduleBuffer(buffer, at: nil, options: options, completionHandler: nil)
         if !player.isPlaying { player.play() }
     }
-}
 
-/// Pre-rendered burp variants, plus slurps built off the main actor when something is swallowed.
-private actor SynthCache {
-    private var burps: [BurpTier: [[Float]]] = [:]
-    private var prepared = false
-    private var slurpCursor: UInt64 = 1
-
-    func prepare() {
-        guard !prepared else { return }
-        for tier in BurpTier.allCases {
-            var variants: [[Float]] = []
-            for index in 0..<4 {
-                let seed = 0xB0BA_0000 &+ UInt64(tier.rawValue) &* 97 &+ UInt64(index) &* 13
-                variants.append(OrganicSynth.burp(tier: tier, seed: seed).samples)
-            }
-            burps[tier] = variants
+    private static func slurp() -> [Float] {
+        render(duration: 0.22) { time, duration in
+            let envelope = sin(.pi * time / duration)
+            let frequency = 640 * pow(0.22, time / duration)
+            let tone = sin(2 * .pi * frequency * time)
+            let noise = hashNoise(time) * (1 - time / duration)
+            return Float((tone * 0.7 + noise * 0.3) * envelope * 0.55)
         }
-        prepared = true
     }
 
-    func burp(_ tier: BurpTier) -> [Float] {
-        if !prepared { prepare() }
-        guard let variants = burps[tier], !variants.isEmpty else { return [] }
-        slurpCursor &+= 1
-        return variants[Int(slurpCursor % UInt64(variants.count))]
+    private static func burp(_ tier: BurpTier) -> [Float] {
+        let duration = tier.duration
+        let start = tier.fundamentalHz
+        return render(duration: duration) { time, length in
+            let progress = time / length
+            let envelope: Double
+            switch tier {
+            case .hic:
+                let first = blip(time, center: 0.04, width: 0.035)
+                let second = blip(time, center: 0.11, width: 0.03) * 0.55
+                envelope = first + second
+            case .polite:
+                envelope = sin(.pi * min(1, progress)) * (progress < 0.15 ? progress / 0.15 : 1)
+            default:
+                let attack = min(1, progress / 0.12)
+                let release = min(1, (1 - progress) / 0.28)
+                envelope = attack * release
+            }
+            let wobble = sin(2 * .pi * (3 + Double(tier.rawValue)) * time)
+            let frequency = start * (1 + 0.07 * wobble) * (1 - 0.35 * progress)
+            var sample = sin(2 * .pi * frequency * time)
+            sample += 0.45 * sin(2 * .pi * frequency * 2 * time)
+            sample += 0.18 * sin(2 * .pi * frequency * 3.02 * time)
+            if tier >= .hearty {
+                sample += hashNoise(time) * 0.22 * (0.5 + 0.5 * sin(2 * .pi * 9 * time))
+            }
+            if tier >= .rumbling {
+                sample += sin(2 * .pi * frequency * 0.5 * time) * 0.55
+            }
+            return Float(max(-1, min(1, sample * envelope * 0.8)))
+        }
     }
 
-    func slurp(radius: Float) -> [Float] {
-        slurpCursor &+= 1
-        return OrganicSynth.slurp(radius: radius, seed: 0x51C0_0000 &+ slurpCursor &* 17).samples
+    private static func render(duration: TimeInterval, _ sample: (Double, Double) -> Float) -> [Float] {
+        let rate = 44_100.0
+        let count = max(1, Int(rate * duration))
+        var output = [Float](repeating: 0, count: count)
+        for index in 0..<count {
+            let time = Double(index) / rate
+            output[index] = sample(time, duration)
+        }
+        return output
+    }
+
+    private static func blip(_ time: Double, center: Double, width: Double) -> Double {
+        let delta = (time - center) / width
+        return exp(-delta * delta)
+    }
+
+    private static func hashNoise(_ time: Double) -> Double {
+        let bucket = Int(time * 44_100) &* 1103515245 &+ 12345
+        let unit = Double(bucket & 0xFFFF) / 65535
+        return unit * 2 - 1
     }
 }

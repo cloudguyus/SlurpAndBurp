@@ -95,6 +95,30 @@ final class SwallowAndContrastTests: XCTestCase {
         }
     }
 
+    func testContactShadowsStayAboveTheFloorAndUnderTheProps() {
+        XCTAssertEqual(ContactShadow.opacity, 0.3, accuracy: 0.001)
+        XCTAssertEqual(ContactShadow.epsilon, 0.002, accuracy: 0.0001)
+        XCTAssertLessThan(ContactShadow.thickness, 0.005)
+        XCTAssertLessThan(StageLayout.lipTop, StageLayout.floorTop - StageLayout.floorHeight)
+        XCTAssertLessThan(StageLayout.floorTop, StageLayout.patternTop - StageLayout.patternHeight)
+        XCTAssertLessThan(StageLayout.patternTop, StageLayout.upperPatternTop - StageLayout.patternHeight)
+        for level in LevelCatalog.all {
+            let shadowTop = ContactShadow.top(surfaceTop: level.id.surfaceTop)
+            for prop in level.props {
+                let bottom = ContactShadow.propBottom(
+                    localBottom: prop.kind.localBottom,
+                    radius: prop.radius,
+                    surfaceTop: level.id.surfaceTop
+                )
+                XCTAssertGreaterThan(
+                    bottom,
+                    shadowTop,
+                    "\(level.name) \(prop.kind.displayName) rests at \(bottom), shadow top is \(shadowTop)"
+                )
+            }
+        }
+    }
+
     func testEveryPropColorStandsOffItsFloor() {
         for level in LevelCatalog.all {
             let floors = level.id.floors.all

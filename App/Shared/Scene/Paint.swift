@@ -22,6 +22,14 @@ enum Paint {
     static func unlit(_ hex: UInt32) -> UnlitMaterial {
         UnlitMaterial(color: color(hex))
     }
+
+    /// A soft mark. Transparent blending keeps it from writing a solid disc over flat props.
+    static func contactShadow() -> UnlitMaterial {
+        let alpha = CGFloat(ContactShadow.opacity)
+        var material = UnlitMaterial(color: PlatformColor(red: 0, green: 0, blue: 0, alpha: alpha))
+        material.blending = .transparent
+        return material
+    }
 }
 
 @MainActor

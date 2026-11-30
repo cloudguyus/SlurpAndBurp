@@ -81,6 +81,65 @@ public struct FloorColors: Equatable, Sendable {
     public var all: [Swatch] { [ground, trim] + pattern }
 }
 
+/// How the arena discs and patterns are stacked so their tops never share a plane.
+public enum StageLayout {
+    public static let lipHeight: Float = 0.012
+    public static let lipCenterY: Float = 0.006
+    public static var lipTop: Float { lipCenterY + lipHeight / 2 }
+
+    public static let floorHeight: Float = 0.012
+    public static let floorGap: Float = 0.008
+    public static var floorCenterY: Float { lipTop + floorGap + floorHeight / 2 }
+    public static var floorTop: Float { floorCenterY + floorHeight / 2 }
+
+    public static let patternHeight: Float = 0.01
+    public static let patternGap: Float = 0.008
+    public static var patternCenterY: Float { floorTop + patternGap + patternHeight / 2 }
+    public static var patternTop: Float { patternCenterY + patternHeight / 2 }
+
+    /// A second pattern layer (kitchen inset, crossing city road) sits above the first.
+    public static var upperPatternCenterY: Float { patternTop + patternGap + patternHeight / 2 }
+    public static var upperPatternTop: Float { upperPatternCenterY + patternHeight / 2 }
+}
+
+/// Soft contact mark under each prop. The disc is translucent and sits just above that level's highest floor.
+public enum ContactShadow {
+    public static let opacity: Float = 0.3
+    public static let epsilon: Float = 0.002
+    public static let thickness: Float = 0.001
+    public static let clearance: Float = 0.004
+
+    public static func centerY(surfaceTop: Float) -> Float {
+        surfaceTop + epsilon + thickness / 2
+    }
+
+    public static func top(surfaceTop: Float) -> Float {
+        centerY(surfaceTop: surfaceTop) + thickness / 2
+    }
+
+    /// How far to raise a prop so its lowest point clears the shadow.
+    public static func restLift(localBottom: Float, radius: Float, surfaceTop: Float) -> Float {
+        let naturalBottom = localBottom * radius
+        return max(0, top(surfaceTop: surfaceTop) + clearance - naturalBottom)
+    }
+
+    public static func propBottom(localBottom: Float, radius: Float, surfaceTop: Float) -> Float {
+        localBottom * radius + restLift(localBottom: localBottom, radius: radius, surfaceTop: surfaceTop)
+    }
+}
+
+extension LevelID {
+    /// Highest floor the props can stand on, including rugs and roads.
+    public var surfaceTop: Float {
+        switch self {
+        case .picnic, .backyard:
+            return StageLayout.patternTop
+        case .kitchen, .city:
+            return StageLayout.upperPatternTop
+        }
+    }
+}
+
 extension LevelID {
     /// Ground, trim, and the pattern props actually sit on.
     public var floors: FloorColors {
