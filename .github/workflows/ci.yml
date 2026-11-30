@@ -82,3 +82,45 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
+
+  package-macos:
+    name: Package macOS (no release)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the cask updater against the tap cask shape
+        run: python3 scripts/test_release_contract.py
+      - name: Build and package a Release app without publishing
+        run: |
+          set -euo pipefail
+          # Same scripts as .github/workflows/release.yml. 1.0.0 is the tap
+          # cask's placeholder version. Nothing is uploaded to GitHub Releases
+          # or pushed to cloudguyus/homebrew-tap.
+          version=1.0.0
+          scripts/build-macos-release.sh "$version"
+          scripts/package-macos-release.sh \
+            "build/DerivedData/Build/Products/Release/SlurpAndBurp.app" \
+            "$version"
+          zip="SlurpAndBurp-${version}-macOS.zip"
+          sha_file="${zip}.sha256"
+          test -f "$zip"
+          test -f "$sha_file"
+          listing="$(mktemp -d)"
+          ditto -x -k "$zip" "$listing"
+          test -d "$listing/SlurpAndBurp.app"
+          sha="$(awk '{print $1}' "$sha_file")"
+          tmp="$(mktemp -d)"
+          cp packaging/slurp-and-burp.rb "$tmp/slurp-and-burp.rb"
+          VERSION="$version" SHA256="$sha" python3 scripts/update-homebrew-cask.py "$tmp/slurp-and-burp.rb"
+          grep -q 'version "1.0.0"' "$tmp/slurp-and-burp.rb"
+          grep -q "sha256 \"$sha\"" "$tmp/slurp-and-burp.rb"
+          grep -F -q 'url "https://github.com/cloudguyus/SlurpAndBurp/releases/download/v#{version}/SlurpAndBurp-#{version}-macOS.zip"' "$tmp/slurp-and-burp.rb"
+          grep -q 'app "SlurpAndBurp.app"' "$tmp/slurp-and-burp.rb"
+      - name: Upload the dry-run zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-release-dry-run
+          path: |
+            SlurpAndBurp-*-macOS.zip
+            SlurpAndBurp-*-macOS.zip.sha256
+          if-no-files-found: error

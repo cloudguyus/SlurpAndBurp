@@ -13,3 +13,6 @@ xcuserdata/
 timeline.xctimeline
 playground.xcworkspace
 .swiftly/
+build/
+SlurpAndBurp-*-macOS.zip
+SlurpAndBurp-*-macOS.zip.sha256
