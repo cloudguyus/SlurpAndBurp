@@ -5,6 +5,12 @@ public enum PropKind: String, Codable, CaseIterable, Sendable {
     case spoon, spatula, mug, kettle, toaster, pot, chair, table, fridge
     case ball, frisbee, gnome, wateringCan, planter, grill, bike, doghouse
     case cone, hydrant, trashCan, bench, car, tree, kiosk, building
+    case shell, flipFlop, beachBall, pail, umbrella, surfboard, sandcastle
+    case block, jumpRope, tricycle, slide, seesaw, swing, playhouse
+    case apple, egg, hayBale, crate, wheelbarrow, tractor, silo, barn
+    case can, bottle, cereal, shoppingBasket, cart, pallet, freezer, gondola
+    case buoy, crab, barrel, rowboat, anchor, container, tugboat, crane
+    case paper, scooter, mailbox, taxi, bus, statue, billboard, tower
 
     public var displayName: String {
         switch self {
@@ -42,6 +48,52 @@ public enum PropKind: String, Codable, CaseIterable, Sendable {
         case .tree: return "Tree"
         case .kiosk: return "Kiosk"
         case .building: return "Building"
+        case .shell: return "Shell"
+        case .flipFlop: return "Flip-Flop"
+        case .beachBall: return "Beach Ball"
+        case .pail: return "Pail"
+        case .umbrella: return "Umbrella"
+        case .surfboard: return "Surfboard"
+        case .sandcastle: return "Sandcastle"
+        case .block: return "Block"
+        case .jumpRope: return "Jump Rope"
+        case .tricycle: return "Tricycle"
+        case .slide: return "Slide"
+        case .seesaw: return "Seesaw"
+        case .swing: return "Swing"
+        case .playhouse: return "Playhouse"
+        case .apple: return "Apple"
+        case .egg: return "Egg"
+        case .hayBale: return "Hay Bale"
+        case .crate: return "Crate"
+        case .wheelbarrow: return "Wheelbarrow"
+        case .tractor: return "Tractor"
+        case .silo: return "Silo"
+        case .barn: return "Barn"
+        case .can: return "Can"
+        case .bottle: return "Bottle"
+        case .cereal: return "Cereal"
+        case .shoppingBasket: return "Shopping Basket"
+        case .cart: return "Cart"
+        case .pallet: return "Pallet"
+        case .freezer: return "Freezer"
+        case .gondola: return "Aisle"
+        case .buoy: return "Buoy"
+        case .crab: return "Crab"
+        case .barrel: return "Barrel"
+        case .rowboat: return "Rowboat"
+        case .anchor: return "Anchor"
+        case .container: return "Container"
+        case .tugboat: return "Tugboat"
+        case .crane: return "Crane"
+        case .paper: return "Flyer"
+        case .scooter: return "Scooter"
+        case .mailbox: return "Mailbox"
+        case .taxi: return "Taxi"
+        case .bus: return "Bus"
+        case .statue: return "Statue"
+        case .billboard: return "Billboard"
+        case .tower: return "Tower"
         }
     }
 
@@ -82,6 +134,52 @@ public enum PropKind: String, Codable, CaseIterable, Sendable {
         case .tree: return 2.1
         case .kiosk: return 2.75
         case .building: return 3.55
+        case .shell: return 0.26
+        case .flipFlop: return 0.40
+        case .beachBall: return 0.55
+        case .pail: return 0.78
+        case .umbrella: return 1.15
+        case .surfboard: return 1.55
+        case .sandcastle: return 3.90
+        case .block: return 0.26
+        case .jumpRope: return 0.42
+        case .tricycle: return 0.85
+        case .slide: return 1.35
+        case .seesaw: return 1.70
+        case .swing: return 2.20
+        case .playhouse: return 4.30
+        case .apple: return 0.24
+        case .egg: return 0.34
+        case .hayBale: return 0.72
+        case .crate: return 0.98
+        case .wheelbarrow: return 1.28
+        case .tractor: return 1.95
+        case .silo: return 2.70
+        case .barn: return 4.70
+        case .can: return 0.22
+        case .bottle: return 0.32
+        case .cereal: return 0.50
+        case .shoppingBasket: return 0.74
+        case .cart: return 1.18
+        case .pallet: return 1.65
+        case .freezer: return 2.35
+        case .gondola: return 5.05
+        case .buoy: return 0.26
+        case .crab: return 0.44
+        case .barrel: return 0.64
+        case .rowboat: return 1.40
+        case .anchor: return 1.05
+        case .container: return 2.40
+        case .tugboat: return 3.20
+        case .crane: return 5.40
+        case .paper: return 0.20
+        case .scooter: return 0.55
+        case .mailbox: return 0.48
+        case .taxi: return 1.45
+        case .bus: return 2.20
+        case .statue: return 2.80
+        case .billboard: return 3.60
+        case .tower: return 5.80
         }
     }
 
@@ -122,6 +220,52 @@ public enum PropKind: String, Codable, CaseIterable, Sendable {
         case .tree: return 2.4
         case .kiosk: return 1.8
         case .building: return 3.2
+        case .shell: return 0.25
+        case .flipFlop: return 0.12
+        case .beachBall: return 0.9
+        case .pail: return 0.75
+        case .umbrella: return 1.4
+        case .surfboard: return 0.16
+        case .sandcastle: return 1.6
+        case .block: return 0.9
+        case .jumpRope: return 0.1
+        case .tricycle: return 0.8
+        case .slide: return 1.2
+        case .seesaw: return 0.6
+        case .swing: return 1.6
+        case .playhouse: return 1.8
+        case .apple: return 0.7
+        case .egg: return 0.55
+        case .hayBale: return 0.6
+        case .crate: return 0.85
+        case .wheelbarrow: return 0.7
+        case .tractor: return 1.2
+        case .silo: return 2.3
+        case .barn: return 1.8
+        case .can: return 0.9
+        case .bottle: return 1.05
+        case .cereal: return 1.05
+        case .shoppingBasket: return 0.6
+        case .cart: return 1.0
+        case .pallet: return 0.2
+        case .freezer: return 1.5
+        case .gondola: return 1.8
+        case .buoy: return 0.7
+        case .crab: return 0.35
+        case .barrel: return 0.9
+        case .rowboat: return 0.45
+        case .anchor: return 0.9
+        case .container: return 1.15
+        case .tugboat: return 1.1
+        case .crane: return 2.4
+        case .paper: return 0.06
+        case .scooter: return 0.9
+        case .mailbox: return 1.1
+        case .taxi: return 0.7
+        case .bus: return 1.1
+        case .statue: return 2.0
+        case .billboard: return 2.2
+        case .tower: return 3.4
         }
     }
 
@@ -162,6 +306,52 @@ public enum PropKind: String, Codable, CaseIterable, Sendable {
         case .tree: return 0.025
         case .kiosk: return 0.075
         case .building: return 0.03
+        case .shell: return 0.03
+        case .flipFlop: return 0.035
+        case .beachBall: return 0
+        case .pail: return 0.06
+        case .umbrella: return 0.005
+        case .surfboard: return 0.045
+        case .sandcastle: return 0.025
+        case .block: return 0.03
+        case .jumpRope: return 0.035
+        case .tricycle: return 0
+        case .slide: return 0.02
+        case .seesaw: return 0.02
+        case .swing: return 0.02
+        case .playhouse: return 0.03
+        case .apple: return 0.02
+        case .egg: return 0.05
+        case .hayBale: return 0
+        case .crate: return 0.05
+        case .wheelbarrow: return 0
+        case .tractor: return 0
+        case .silo: return 0.05
+        case .barn: return 0.04
+        case .can: return 0.03
+        case .bottle: return 0.05
+        case .cereal: return 0.025
+        case .shoppingBasket: return 0.045
+        case .cart: return 0
+        case .pallet: return 0.045
+        case .freezer: return 0.03
+        case .gondola: return 0.05
+        case .buoy: return 0.1
+        case .crab: return 0.02
+        case .barrel: return 0.055
+        case .rowboat: return 0.08
+        case .anchor: return 0.03
+        case .container: return 0.05
+        case .tugboat: return 0.05
+        case .crane: return 0.03
+        case .paper: return 0.02
+        case .scooter: return 0
+        case .mailbox: return 0.02
+        case .taxi: return 0
+        case .bus: return 0
+        case .statue: return 0.03
+        case .billboard: return 0.02
+        case .tower: return 0.03
         }
     }
 }

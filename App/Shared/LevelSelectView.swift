@@ -25,8 +25,11 @@ struct LevelSelectView: View {
                     Spacer()
                 }
                 .padding(.top, 8)
-                ForEach(LevelCatalog.all, id: \.id) { level in
-                    levelCard(level)
+                Text("All ten are open. They get bigger as you go.")
+                    .font(.system(.subheadline, design: .rounded))
+                    .foregroundStyle(Palette.ink.opacity(0.65))
+                ForEach(Array(LevelCatalog.all.enumerated()), id: \.element.id) { index, level in
+                    levelCard(level, number: index + 1)
                 }
             }
             .padding(20)
@@ -36,18 +39,26 @@ struct LevelSelectView: View {
         .background(Palette.cream.ignoresSafeArea())
     }
 
-    private func levelCard(_ level: LevelDefinition) -> some View {
+    private func levelCard(_ level: LevelDefinition, number: Int) -> some View {
         let theme = LevelTheme.palette(level.id)
         let best = progress.best(for: level.id)
         return Button {
             onPlay(level.id)
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: theme.symbol)
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 64, height: 64)
-                    .background(theme.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                ZStack(alignment: .bottomTrailing) {
+                    Image(systemName: theme.symbol)
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 64, height: 64)
+                        .background(theme.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    Text("\(number)")
+                        .font(.system(size: 12, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Palette.ink)
+                        .frame(width: 22, height: 22)
+                        .background(.white, in: Circle())
+                        .offset(x: 4, y: 4)
+                }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(level.name)
                         .font(.system(.title3, design: .rounded).weight(.heavy))
@@ -71,6 +82,6 @@ struct LevelSelectView: View {
             .background(.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(level.name). \(level.blurb)")
+        .accessibilityLabel("Level \(number). \(level.name). \(level.blurb)")
     }
 }

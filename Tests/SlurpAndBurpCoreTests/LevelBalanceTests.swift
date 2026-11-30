@@ -2,13 +2,49 @@ import XCTest
 @testable import SlurpAndBurpCore
 
 final class LevelBalanceTests: XCTestCase {
-    func testFourThemedLevelsLastTwoMinutes() {
-        XCTAssertEqual(LevelCatalog.all.count, 4)
-        XCTAssertEqual(LevelCatalog.all.map(\.id), [.picnic, .kitchen, .backyard, .city])
+    func testTenThemedLevelsLastTwoMinutes() {
+        XCTAssertEqual(LevelCatalog.all.count, 10)
+        XCTAssertEqual(
+            LevelCatalog.all.map(\.id),
+            [.picnic, .kitchen, .backyard, .city, .beach, .playground, .farm, .supermarket, .harbor, .downtown]
+        )
+        XCTAssertTrue(LevelCatalog.allUnlocked)
+        var chain: [LevelID] = []
+        var cursor: LevelID? = .picnic
+        while let id = cursor {
+            chain.append(id)
+            cursor = id.next
+        }
+        XCTAssertEqual(chain, LevelID.allCases)
+        var previousArena: Float = 0
+        var previousScale: Float = 0
+        var previousBoss: Float = 0
         for level in LevelCatalog.all {
             XCTAssertEqual(level.duration, 120)
             XCTAssertFalse(level.props.isEmpty)
             XCTAssertFalse(level.hints.isEmpty)
+            XCTAssertGreaterThan(level.arenaRadius, previousArena, level.name)
+            XCTAssertGreaterThan(level.radiusScale, previousScale, level.name)
+            XCTAssertGreaterThan(level.largestRadius, previousBoss, level.name)
+            previousArena = level.arenaRadius
+            previousScale = level.radiusScale
+            previousBoss = level.largestRadius
+        }
+    }
+
+    func testGreedyClearUsesMostOfTheTwoMinuteClock() {
+        for level in LevelCatalog.all {
+            let seconds = ClearPace.greedySeconds(level)
+            XCTAssertGreaterThanOrEqual(
+                seconds,
+                ClearPace.minimumSeconds,
+                "\(level.name) greedy clear is \(seconds)s"
+            )
+            XCTAssertLessThanOrEqual(
+                seconds,
+                ClearPace.maximumSeconds,
+                "\(level.name) greedy clear is \(seconds)s"
+            )
         }
     }
 
@@ -25,6 +61,24 @@ final class LevelBalanceTests: XCTestCase {
         assertKinds(.city, [
             .cone, .hydrant, .trashCan, .bench, .car, .tree, .kiosk, .building,
         ])
+        assertKinds(.beach, [
+            .shell, .flipFlop, .beachBall, .pail, .umbrella, .surfboard, .sandcastle,
+        ])
+        assertKinds(.playground, [
+            .block, .jumpRope, .tricycle, .slide, .seesaw, .swing, .playhouse,
+        ])
+        assertKinds(.farm, [
+            .apple, .egg, .hayBale, .crate, .wheelbarrow, .tractor, .silo, .barn,
+        ])
+        assertKinds(.supermarket, [
+            .can, .bottle, .cereal, .shoppingBasket, .cart, .pallet, .freezer, .gondola,
+        ])
+        assertKinds(.harbor, [
+            .buoy, .crab, .barrel, .crate, .rowboat, .anchor, .container, .tugboat, .crane,
+        ])
+        assertKinds(.downtown, [
+            .paper, .scooter, .mailbox, .cone, .taxi, .bus, .statue, .billboard, .tower,
+        ])
     }
 
     func testLayoutsAreDeterministicAndInsideTheArena() {
@@ -37,6 +91,16 @@ final class LevelBalanceTests: XCTestCase {
                 XCTAssertGreaterThan(prop.position.length, 1.4)
                 XCTAssertGreaterThan(prop.mass, 0)
                 XCTAssertGreaterThan(prop.score, 0)
+            }
+            for left in first.props {
+                for right in first.props where right.id > left.id {
+                    let gap = left.position.distance(to: right.position)
+                    XCTAssertGreaterThanOrEqual(
+                        gap,
+                        (left.radius + right.radius) * 0.9,
+                        "\(id) \(left.kind.displayName) overlaps \(right.kind.displayName)"
+                    )
+                }
             }
         }
     }

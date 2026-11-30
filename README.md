@@ -6,14 +6,20 @@ The name, shapes, and sounds are original. Props are built from boxes, spheres, 
 
 ## Levels
 
-All four levels are open from the start.
+All ten levels are open from the start. The Next button walks them in order, and nothing is locked. Each map is bigger than the one before it, and prop footprints scale up so the hole has to grow further for the same kind of bite. A straight-line clear is meant to use most of the two minutes.
 
 | Level | What's on the ground |
 | --- | --- |
-| Picnic Blanket | Grapes, cookies, napkins, plates, cupcakes, sandwiches, thermoses, a cooler, and the basket |
-| Kitchen Rush | Spoons, spatulas, mugs, kettles, toasters, pots, chairs, the table, and the fridge |
-| Backyard Bash | Balls, frisbees, gnomes, watering cans, planters, grills, bikes, and the doghouse |
-| City Block | Cones, hydrants, trash cans, benches, cars, trees, kiosks, and small buildings |
+| Picnic Blanket | Grapes, cookies, napkins, plates, cupcakes, sandwiches, thermoses, coolers, and baskets |
+| Kitchen Rush | Spoons, spatulas, mugs, kettles, toasters, pots, chairs, tables, and fridges |
+| Backyard Bash | Balls, frisbees, gnomes, watering cans, planters, grills, bikes, and doghouses |
+| City Block | Cones, hydrants, trash cans, benches, cars, trees, kiosks, and buildings |
+| Beach Day | Shells, flip-flops, beach balls, pails, umbrellas, surfboards, and sandcastles |
+| Playground | Blocks, jump ropes, tricycles, slides, seesaws, swings, and playhouses |
+| Farmyard | Apples, eggs, hay bales, crates, wheelbarrows, tractors, silos, and barns |
+| Supermarket | Cans, bottles, cereal, shopping baskets, carts, pallets, freezers, and aisles |
+| Harbor | Buoys, crabs, barrels, crates, rowboats, anchors, containers, tugboats, and cranes |
+| Downtown | Flyers, scooters, mailboxes, cones, taxis, buses, statues, billboards, and towers |
 
 Picnic is the gentle one: grapes fall in immediately, and the basket is the boss. Each world's largest prop stays inedible until you have eaten a good share of the smaller stuff. Eating everything in a level is a three-star clear and a legendary burp.
 

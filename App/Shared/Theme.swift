@@ -29,6 +29,18 @@ struct LevelTheme {
             return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x6B8F71, sky: Color(red: 0.55, green: 0.84, blue: 0.95), accent: Color(red: 0.20, green: 0.55, blue: 0.36), symbol: "tree.fill")
         case .city:
             return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x5E6675, sky: Color(red: 0.62, green: 0.74, blue: 0.88), accent: Color(red: 0.29, green: 0.45, blue: 0.82), symbol: "building.2.fill")
+        case .beach:
+            return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x0277BD, sky: Color(red: 0.53, green: 0.82, blue: 0.96), accent: Color(red: 0.05, green: 0.55, blue: 0.75), symbol: "sun.max.fill")
+        case .playground:
+            return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x8D6E63, sky: Color(red: 0.55, green: 0.84, blue: 0.95), accent: Color(red: 0.90, green: 0.25, blue: 0.35), symbol: "figure.play")
+        case .farm:
+            return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x558B2F, sky: Color(red: 0.62, green: 0.86, blue: 0.98), accent: Color(red: 0.72, green: 0.18, blue: 0.16), symbol: "leaf.fill")
+        case .supermarket:
+            return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x546E7A, sky: Color(red: 0.90, green: 0.93, blue: 0.96), accent: Color(red: 0.90, green: 0.42, blue: 0.10), symbol: "cart.fill")
+        case .harbor:
+            return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x6D4C41, sky: Color(red: 0.45, green: 0.72, blue: 0.90), accent: Color(red: 0.05, green: 0.45, blue: 0.72), symbol: "ferry.fill")
+        case .downtown:
+            return LevelTheme(ground: id.floors.ground.hex, trim: id.floors.trim.hex, post: 0x546E7A, sky: Color(red: 0.35, green: 0.42, blue: 0.58), accent: Color(red: 0.45, green: 0.18, blue: 0.62), symbol: "building.fill")
         }
     }
 }

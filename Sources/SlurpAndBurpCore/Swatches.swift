@@ -69,6 +69,52 @@ extension PropKind {
         case .tree: return [Swatch(hex: 0x4E342E), Swatch(hex: 0x1B5E20), Swatch(hex: 0x004D40)]
         case .kiosk: return [Swatch(hex: 0x4E342E), Swatch(hex: 0xC62828), Swatch(hex: 0xF9A825)]
         case .building: return [Swatch(hex: 0xF9A825), Swatch(hex: 0xE65100), Swatch(hex: 0x01579B), Swatch(hex: 0x3E2723)]
+        case .shell: return [Swatch(hex: 0xE65100), Swatch(hex: 0x4E342E)]
+        case .flipFlop: return [Swatch(hex: 0xD81B60)]
+        case .beachBall: return [Swatch(hex: 0xC2185B), Swatch(hex: 0xF9A825)]
+        case .pail: return [Swatch(hex: 0xF9A825), Swatch(hex: 0xE65100)]
+        case .umbrella: return [Swatch(hex: 0xC62828), Swatch(hex: 0x3E2723)]
+        case .surfboard: return [Swatch(hex: 0xFAFAFA), Swatch(hex: 0xE65100)]
+        case .sandcastle: return [Swatch(hex: 0x8D6E63), Swatch(hex: 0x5D4037), Swatch(hex: 0xEF5350)]
+        case .block: return [Swatch(hex: 0xE53935), Swatch(hex: 0x1E88E5), Swatch(hex: 0xFDD835)]
+        case .jumpRope: return [Swatch(hex: 0xFDD835)]
+        case .tricycle: return [Swatch(hex: 0xD32F2F), Swatch(hex: 0xFAFAFA), Swatch(hex: 0x29B6F6)]
+        case .slide: return [Swatch(hex: 0x1565C0), Swatch(hex: 0xF9A825)]
+        case .seesaw: return [Swatch(hex: 0xE65100), Swatch(hex: 0x6A1B9A)]
+        case .swing: return [Swatch(hex: 0xF9A825), Swatch(hex: 0x6A1B9A), Swatch(hex: 0xD81B60)]
+        case .playhouse: return [Swatch(hex: 0xEC407A), Swatch(hex: 0x1565C0), Swatch(hex: 0xFAFAFA)]
+        case .apple: return [Swatch(hex: 0xC62828), Swatch(hex: 0x00C853)]
+        case .egg: return [Swatch(hex: 0xFFF8E1)]
+        case .hayBale: return [Swatch(hex: 0xF57F17), Swatch(hex: 0xE65100)]
+        case .crate: return [Swatch(hex: 0x4A148C), Swatch(hex: 0x311B92)]
+        case .wheelbarrow: return [Swatch(hex: 0x00838F), Swatch(hex: 0xF9A825)]
+        case .tractor: return [Swatch(hex: 0xD50000), Swatch(hex: 0x00BFA5), Swatch(hex: 0x2962FF)]
+        case .silo: return [Swatch(hex: 0xCFD8DC), Swatch(hex: 0xD50000)]
+        case .barn: return [Swatch(hex: 0xB71C1C), Swatch(hex: 0xFAFAFA), Swatch(hex: 0x2962FF)]
+        case .can: return [Swatch(hex: 0xD32F2F), Swatch(hex: 0xF9A825)]
+        case .bottle: return [Swatch(hex: 0x1565C0), Swatch(hex: 0xF9A825)]
+        case .cereal: return [Swatch(hex: 0x6A1B9A), Swatch(hex: 0xF9A825)]
+        case .shoppingBasket: return [Swatch(hex: 0xE53935)]
+        case .cart: return [Swatch(hex: 0x00ACC1), Swatch(hex: 0xD32F2F), Swatch(hex: 0x212121)]
+        case .pallet: return [Swatch(hex: 0x6A1B9A)]
+        case .freezer: return [Swatch(hex: 0x1565C0), Swatch(hex: 0x00ACC1), Swatch(hex: 0x263238)]
+        case .gondola: return [Swatch(hex: 0xEF6C00), Swatch(hex: 0x4E342E), Swatch(hex: 0xFDD835)]
+        case .buoy: return [Swatch(hex: 0xF44336), Swatch(hex: 0xFFFFFF)]
+        case .crab: return [Swatch(hex: 0xE64A19)]
+        case .barrel: return [Swatch(hex: 0xF9A825), Swatch(hex: 0x6A1B9A)]
+        case .rowboat: return [Swatch(hex: 0xF9A825), Swatch(hex: 0x6A1B9A)]
+        case .anchor: return [Swatch(hex: 0x29B6F6), Swatch(hex: 0xE91E63)]
+        case .container: return [Swatch(hex: 0x6A1B9A), Swatch(hex: 0xE65100)]
+        case .tugboat: return [Swatch(hex: 0xF48FB1), Swatch(hex: 0xF9A825), Swatch(hex: 0xC62828)]
+        case .crane: return [Swatch(hex: 0xFDD835), Swatch(hex: 0x6A1B9A), Swatch(hex: 0xD32F2F)]
+        case .paper: return [Swatch(hex: 0xE53935)]
+        case .scooter: return [Swatch(hex: 0x00BFA5), Swatch(hex: 0x212121)]
+        case .mailbox: return [Swatch(hex: 0x1565C0), Swatch(hex: 0xC62828)]
+        case .taxi: return [Swatch(hex: 0xFDD835), Swatch(hex: 0x212121)]
+        case .bus: return [Swatch(hex: 0xF57F17), Swatch(hex: 0x1565C0), Swatch(hex: 0x212121)]
+        case .statue: return [Swatch(hex: 0xE53935), Swatch(hex: 0xF9A825)]
+        case .billboard: return [Swatch(hex: 0x00BFA5), Swatch(hex: 0xF9A825), Swatch(hex: 0xE53935)]
+        case .tower: return [Swatch(hex: 0xF9A825), Swatch(hex: 0x26C6DA), Swatch(hex: 0xE53935)]
         }
     }
 }
@@ -132,9 +178,9 @@ extension LevelID {
     /// Highest floor the props can stand on, including rugs and roads.
     public var surfaceTop: Float {
         switch self {
-        case .picnic, .backyard:
+        case .picnic, .backyard, .playground, .farm, .supermarket:
             return StageLayout.patternTop
-        case .kitchen, .city:
+        case .kitchen, .city, .beach, .harbor, .downtown:
             return StageLayout.upperPatternTop
         }
     }
@@ -167,6 +213,42 @@ extension LevelID {
                 ground: Swatch(hex: 0xB7C0CE),
                 trim: Swatch(hex: 0x8B93A3),
                 pattern: [Swatch(hex: 0x6E7684)]
+            )
+        case .beach:
+            return FloorColors(
+                ground: Swatch(hex: 0xF6D48A),
+                trim: Swatch(hex: 0x0277BD),
+                pattern: [Swatch(hex: 0x00897B), Swatch(hex: 0x6A1B9A)]
+            )
+        case .playground:
+            return FloorColors(
+                ground: Swatch(hex: 0x66BB6A),
+                trim: Swatch(hex: 0x8D6E63),
+                pattern: [Swatch(hex: 0x37474F)]
+            )
+        case .farm:
+            return FloorColors(
+                ground: Swatch(hex: 0x5D4037),
+                trim: Swatch(hex: 0x558B2F),
+                pattern: [Swatch(hex: 0xE6C27A)]
+            )
+        case .supermarket:
+            return FloorColors(
+                ground: Swatch(hex: 0xECEFF1),
+                trim: Swatch(hex: 0x546E7A),
+                pattern: [Swatch(hex: 0xFFFFFF), Swatch(hex: 0xBBDEFB)]
+            )
+        case .harbor:
+            return FloorColors(
+                ground: Swatch(hex: 0x0277BD),
+                trim: Swatch(hex: 0x6D4C41),
+                pattern: [Swatch(hex: 0xA1887F), Swatch(hex: 0x4E342E)]
+            )
+        case .downtown:
+            return FloorColors(
+                ground: Swatch(hex: 0xB0BEC5),
+                trim: Swatch(hex: 0x546E7A),
+                pattern: [Swatch(hex: 0x4A148C)]
             )
         }
     }

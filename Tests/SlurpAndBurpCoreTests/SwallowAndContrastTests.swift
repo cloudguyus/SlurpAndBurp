@@ -102,7 +102,18 @@ final class SwallowAndContrastTests: XCTestCase {
         XCTAssertLessThan(StageLayout.lipTop, StageLayout.floorTop - StageLayout.floorHeight)
         XCTAssertLessThan(StageLayout.floorTop, StageLayout.patternTop - StageLayout.patternHeight)
         XCTAssertLessThan(StageLayout.patternTop, StageLayout.upperPatternTop - StageLayout.patternHeight)
+        let floorBottom = StageLayout.floorCenterY - StageLayout.floorHeight / 2
+        let patternBottom = StageLayout.patternCenterY - StageLayout.patternHeight / 2
+        let upperBottom = StageLayout.upperPatternCenterY - StageLayout.patternHeight / 2
+        XCTAssertGreaterThanOrEqual(floorBottom - StageLayout.lipTop, StageLayout.floorGap - 0.0001)
+        XCTAssertGreaterThanOrEqual(patternBottom - StageLayout.floorTop, StageLayout.patternGap - 0.0001)
+        XCTAssertGreaterThanOrEqual(upperBottom - StageLayout.patternTop, StageLayout.patternGap - 0.0001)
         for level in LevelCatalog.all {
+            let top = level.id.surfaceTop
+            XCTAssertTrue(
+                top == StageLayout.patternTop || top == StageLayout.upperPatternTop,
+                "\(level.name) stands on an unknown floor layer"
+            )
             let shadowTop = ContactShadow.top(surfaceTop: level.id.surfaceTop)
             for prop in level.props {
                 let bottom = ContactShadow.propBottom(
