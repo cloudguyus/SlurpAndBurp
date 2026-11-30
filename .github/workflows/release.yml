@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+# Read-only unless a job says otherwise. Publishing the release needs
+# contents: write; that grant is on the release job below.
+# Push a tag such as v1.0.0. MacOSCertRev's release workflow is tag-only too.
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release macOS
+    runs-on: macos-26
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: scripts/build-macos-release.sh "${GITHUB_REF_NAME#v}"
+
+      - name: Package
+        id: package
+        run: |
+          set -euo pipefail
+          scripts/package-macos-release.sh \
+            "build/DerivedData/Build/Products/Release/SlurpAndBurp.app" \
+            "${GITHUB_REF_NAME#v}"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "SlurpAndBurp-${{ steps.package.outputs.version }}-macOS.zip" \
+            "SlurpAndBurp-${{ steps.package.outputs.version }}-macOS.zip.sha256" \
+            --title "Slurp & Burp ${{ steps.package.outputs.version }}" \
+            --notes "Slurp & Burp ${{ steps.package.outputs.version }} for macOS 15 or later. The app is ad-hoc signed and not notarized. Unzip, move SlurpAndBurp.app to Applications, and right-click Open the first time."
+
+      - name: Update Homebrew tap
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          VERSION: ${{ steps.package.outputs.version }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          set -euo pipefail
+          if [ -z "${HOMEBREW_TAP_TOKEN:-}" ]; then
+            echo "HOMEBREW_TAP_TOKEN is not set. The GitHub Release is already published." >&2
+            exit 1
+          fi
+          # git -c applies the header to this command only. It is not written to
+          # the origin URL or .git/config. macOS base64 wraps at 76 columns.
+          basic="$(printf 'x-access-token:%s' "$HOMEBREW_TAP_TOKEN" | base64 | tr -d '\n\r')"
+          printf '%s\n' "::add-mask::${basic}"
+          header="http.https://github.com/.extraheader=AUTHORIZATION: basic ${basic}"
+          git -c "$header" clone --depth 1 https://github.com/cloudguyus/homebrew-tap.git tap
+          python3 scripts/update-homebrew-cask.py tap/Casks/slurp-and-burp.rb
+          url_line='url "https://github.com/cloudguyus/SlurpAndBurp/releases/download/v#{version}/SlurpAndBurp-#{version}-macOS.zip"'
+          if ! grep -F -q "$url_line" tap/Casks/slurp-and-burp.rb; then
+            echo "Casks/slurp-and-burp.rb url is not ${url_line}" >&2
+            exit 1
+          fi
+          git -C tap diff -- Casks/slurp-and-burp.rb
+          git -C tap config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C tap config user.name "github-actions[bot]"
+          git -C tap add Casks/slurp-and-burp.rb
+          git -C tap commit -m "slurp-and-burp ${VERSION}"
+          git -C tap -c "$header" push origin HEAD:main
+          unset basic header

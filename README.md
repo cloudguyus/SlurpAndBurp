@@ -4,6 +4,36 @@ You play a hungry hole in the ground. It has eyes, a mouth, and a wobble. Steer 
 
 The name, shapes, and sounds are original. Props are built from boxes, spheres, cylinders, and cones. Slurps and burps are synthesized when they play. There are no ads, accounts, network calls, or purchases. Best scores stay on the device.
 
+## Install
+
+### Homebrew
+
+```
+brew install --cask cloudguyus/tap/slurp-and-burp
+```
+
+Upgrade with:
+
+```
+brew upgrade --cask cloudguyus/tap/slurp-and-burp
+```
+
+That command installs the `slurp-and-burp` cask from the public `cloudguyus/tap` tap. The cask puts `SlurpAndBurp.app` in Applications.
+
+### Download
+
+Download `SlurpAndBurp-<version>-macOS.zip` from the [releases](https://github.com/cloudguyus/SlurpAndBurp/releases) page. For version 1.0.0 the file is `SlurpAndBurp-1.0.0-macOS.zip` and the address is `https://github.com/cloudguyus/SlurpAndBurp/releases/download/v1.0.0/SlurpAndBurp-1.0.0-macOS.zip`. Unzip it, and move `SlurpAndBurp.app` to Applications.
+
+This build is ad-hoc signed. macOS has not notarized it, because the publisher does not yet have an Apple Developer ID. The first open of a downloaded copy can say the developer cannot be verified. Right-click Slurp & Burp and choose Open.
+
+If Gatekeeper still blocks the app, clear the download quarantine flag:
+
+```
+xattr -dr com.apple.quarantine /Applications/SlurpAndBurp.app
+```
+
+The Homebrew cask runs that same `xattr` command on `SlurpAndBurp.app` when it can.
+
 ## Levels
 
 All ten levels are open from the start. The Next button walks them in order, and nothing is locked. Each map is bigger than the one before it, and prop footprints scale up so the hole has to grow further for the same kind of bite. A straight-line clear is meant to use most of the two minutes.
@@ -74,7 +104,7 @@ TestFlight needs a paid Apple Developer Program membership.
 4. In App Store Connect, open the app, wait for processing, and add yourself or testers under TestFlight.
 5. Testers install the TestFlight app and accept the build.
 
-The Mac target is for running locally from Xcode. It is not set up as a Mac App Store product.
+The Mac app is also published from a `v*` tag (see Publishing a Mac build). That download is ad-hoc signed. It is not a Mac App Store product.
 
 ## Tests and CI
 
@@ -84,4 +114,17 @@ swift test
 
 That runs the core XCTest suite: growth, edibility, star and burp thresholds, level contents, the guarantee that every level can be cleared from small to large, steering, pause, and saved scores.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs those tests on a macOS 26 runner, builds the iOS simulator app, builds the Mac app, and saves simulator screenshots of Picnic, a burp, and the results card. Both app builds pass `CODE_SIGNING_ALLOWED=NO`, so CI does not need a signing team.
+GitHub Actions (`.github/workflows/ci.yml`) runs those tests on a macOS 26 runner, builds the iOS simulator app, builds the Mac app, and saves simulator screenshots of Picnic, a burp, and the results card. Both app builds pass `CODE_SIGNING_ALLOWED=NO`, so CI does not need a signing team. A separate job builds the Release Mac app with the release scripts, ad-hoc signs it, zips it, and runs the cask updater against a copy of the cask. That job does not create a GitHub Release or push to the tap.
+
+## Publishing a Mac build
+
+Push a tag such as `v1.0.0`. The release workflow (`.github/workflows/release.yml`) runs on that tag push. It has no manual `workflow_dispatch` trigger. The version is the tag with the leading `v` removed, and `xcodebuild` receives it as `MARKETING_VERSION`, so the project file does not have to change first.
+
+On the macOS 26 runner the job builds the `SlurpAndBurp-macOS` scheme in Release with no signing team, then ad-hoc signs `SlurpAndBurp.app` with `codesign --sign -`. The GitHub Release for the tag gets:
+
+- `SlurpAndBurp-<version>-macOS.zip`, which contains `SlurpAndBurp.app`
+- `SlurpAndBurp-<version>-macOS.zip.sha256`
+
+It then replaces the `version "..."` and `sha256 "..."` lines in `Casks/slurp-and-burp.rb` on `cloudguyus/homebrew-tap` and commits that change. The cask token is `slurp-and-burp`. Its download URL stays `https://github.com/cloudguyus/SlurpAndBurp/releases/download/v#{version}/SlurpAndBurp-#{version}-macOS.zip`. The tap's placeholder is `version "1.0.0"` and a `sha256` of 64 zeros. Tag `v1.0.0` still updates the cask, because the checksum changes.
+
+`HOMEBREW_TAP_TOKEN` has to be a GitHub secret on this repository that can push to `cloudguyus/homebrew-tap` `main`. Merge the tap cask onto `main` before the first tag. The workflow does not create `Casks/slurp-and-burp.rb`.
